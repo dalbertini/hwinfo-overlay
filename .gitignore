@@ -1,0 +1,11 @@
+# Position mémorisée de l'overlay (générée au premier lancement)
+hwinfo_overlay.json
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.pyc
