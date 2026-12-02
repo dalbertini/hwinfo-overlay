@@ -2,6 +2,8 @@
 
 **Petit overlay Windows discret affichant les températures CPU/GPU et la vitesse des ventilateurs, avec mini-graphe d'évolution (sparkline).** Fonctionne avec HWiNFO (gratuit ou Pro) et son API Shared Memory.
 
+![Aperçu de l'overlay](overlay.png)
+
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6) ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776AB) ![Zero dependency](https://img.shields.io/badge/dependencies-zero-success) ![License MIT](https://img.shields.io/badge/licence-MIT-green)
 
 [English below](#english)
