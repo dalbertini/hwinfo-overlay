@@ -10,13 +10,14 @@
 
 ## FR — Présentation
 
-Un badge sombre, sans bordure, épinglé en permanence au premier plan dans un coin de l'écran (déplaçable à la souris, position mémorisée) :
+Un badge sombre, sans bordure, aux coins arrondis, épinglé en permanence au premier plan dans un coin de l'écran (déplaçable à la souris, position mémorisée) :
 
 - Températures **CPU** et **GPU** avec code couleur (vert → orange → rouge selon seuils)
 - Vitesse des **ventilateurs** CPU et GPU
 - **Sparkline** : une ligne d'évolution sur les 60 dernières secondes pour chaque capteur
-- Transparence, opacité et coin de départ réglables
-- Aucune dépendance : Python standard uniquement (`tkinter` + `ctypes`)
+- **Sélection des capteurs** par simple clic dans un arbre (plus besoin d'éditer des regex)
+- **Transparence réglable** : molette sur le badge ou curseur (clic droit → Transparence…)
+- Aucune dépendance : Python standard uniquement (tkinter + ctypes)
 
 ## Prérequis
 
@@ -34,23 +35,25 @@ python hwinfo_overlay.py            :: lance l'overlay
 ```
 
 - **Déplacer** : glisser la fenêtre à la souris (position sauvegardée dans `hwinfo_overlay.json`)
+- **Choisir les capteurs** : clic droit → *Choisir les capteurs…* (arbre avec recherche et filtres par type)
+- **Régler la transparence** : molette sur le badge (après un clic dessus), ou clic droit → *Transparence…*
 - **Quitter** : Échap ou clic droit → Quitter
 - Si HWiNFO n'est pas lancé, l'overlay affiche `--` et se reconnecte automatiquement
 
 ## Configuration
 
-Tout est en tête du fichier, section `Configuration` :
+La sélection des capteurs et la transparence se règlent **directement dans l'interface** (clic droit) et sont mémorisées dans `hwinfo_overlay.json`. En tête du fichier restent les constantes de style :
 
 | Constante | Rôle | Défaut |
 |---|---|---|
-| `SENSORS` | capteurs affichés (regex sur le nom du capteur et le libellé) | CPU, GPU, Fan CPU, Fan GPU |
 | `UPDATE_MS` | période de rafraîchissement | 1000 ms |
 | `TEMP_COLORS` | seuils de couleur des températures | 60 / 80 °C |
 | `GRAPH_SECONDS` | fenêtre de la sparkline | 60 s |
 | `CORNER` | coin de départ | `bottom-right` |
-| `OPACITY` | opacité de la fenêtre | 0.92 |
+| `CORNER_RADIUS` | rayon des coins arrondis | 6 px |
+| `OPACITY` | opacité par défaut | 0.92 |
 
-Pour ajouter un capteur (charge, fréquence, puissance...), lancez d'abord `--list` pour repérer son nom, puis ajoutez une entrée dans `SENSORS`. Types : TEMP=1, VOLT=2, FAN=3, CURRENT=4, POWER=5, CLOCK=6, USAGE=7.
+Types de capteurs : TEMP=1, VOLT=2, FAN=3, CURRENT=4, POWER=5, CLOCK=6, USAGE=7.
 
 ## Exécutable autonome (sans Python installé)
 
@@ -59,11 +62,11 @@ pip install pyinstaller
 pyinstaller --onefile --noconsole hwinfo_overlay.py
 ```
 
-Le `.exe` dans `dist\` fonctionne tel quel, Windows 10 comme Windows 11. Pour le lancer au démarrage : `Win+R` → `shell:startup` → coller un raccourci.
+Le `.exe` dans `dist\\` fonctionne tel quel, Windows 10 comme Windows 11. Pour le lancer au démarrage : `Win+R` → `shell:startup` → coller un raccourci.
 
 ## Compatibilité
 
-Windows 10 Pro et Windows 11 Pro. Le programme ne lit que la mémoire partagée de HWiNFO (API `Global\HWiNFO_SENS_SM2`), aucune injection ni driver : très léger (~0 % CPU).
+Windows 10 Pro et Windows 11 Pro. Le programme ne lit que la mémoire partagée de HWiNFO (API `Global\\HWiNFO_SENS_SM2`), aucune injection ni driver : très léger (~0 % CPU).
 
 ## Licence
 
@@ -89,9 +92,13 @@ python hwinfo_overlay.py --list     :: list all available sensors (exact names)
 python hwinfo_overlay.py            :: run the overlay
 ```
 
-Drag the window anywhere (position is saved), press Esc or right-click → Quit to close. If HWiNFO is not running, the overlay shows `--` and reconnects automatically.
+- **Move**: drag the window anywhere (position is saved)
+- **Pick sensors**: right-click → *Choisir les capteurs…* (searchable tree, type filters)
+- **Adjust transparency**: mouse wheel over the badge (click it first), or right-click → *Transparence…*
+- **Quit**: Esc or right-click → Quit
+- If HWiNFO is not running, the overlay shows `--` and reconnects automatically
 
-Every setting (sensors, colors, refresh rate, sparkline window, corner, opacity) is a constant at the top of the file. Sensor types: TEMP=1, VOLT=2, FAN=3, CURRENT=4, POWER=5, CLOCK=6, USAGE=7.
+Sensor selection and transparency are configured **in the UI** and remembered in `hwinfo_overlay.json`. Remaining constants (refresh rate, color thresholds, sparkline window, corner, radius, default opacity) sit at the top of the file. Sensor types: TEMP=1, VOLT=2, FAN=3, CURRENT=4, POWER=5, CLOCK=6, USAGE=7.
 
 ### Standalone executable
 
