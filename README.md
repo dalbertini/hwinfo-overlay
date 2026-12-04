@@ -38,6 +38,8 @@ python hwinfo_overlay.py            :: lance l'overlay
 - **Choisir les capteurs** : clic droit → *Choisir les capteurs…* (arbre avec recherche et filtres par type)
 - **Renommer un capteur** : double-clic dans l'arbre (nom libre, mémorisé ; les doublons reçoivent un suffixe automatique)
 - **Régler la transparence** : molette sur le badge (après un clic dessus), ou clic droit → *Transparence…*
+- **Exporter / importer la config** : clic droit → *Exporter la config…* / *Importer une config…* (JSON portable : capteurs, noms, transparence, position — pratique en changeant de machine ou de version de l'exe)
+- **À propos** : clic droit → *À propos…* (version, licence, lien GitHub)
 - **Quitter** : Échap ou clic droit → Quitter
 - Si HWiNFO n'est pas lancé, l'overlay affiche `--` et se reconnecte automatiquement
 
@@ -99,6 +101,8 @@ python hwinfo_overlay.py            :: run the overlay
 - **Pick sensors**: right-click → *Choisir les capteurs…* (searchable tree, type filters)
 - **Rename a sensor**: double-click it in the tree (custom name, remembered; duplicates get an automatic suffix)
 - **Adjust transparency**: mouse wheel over the badge (click it first), or right-click → *Transparence…*
+- **Export / import settings**: right-click → *Exporter la config…* / *Importer une config…* (portable JSON: sensors, names, transparency, position — handy when switching machines or exe versions)
+- **About**: right-click → *À propos…* (version, license, GitHub link)
 - **Quit**: Esc or right-click → Quit
 - If HWiNFO is not running, the overlay shows `--` and reconnects automatically
 
