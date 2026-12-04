@@ -70,11 +70,11 @@ pip install pyinstaller
 pyinstaller --onefile --noconsole hwinfo_overlay.py
 ```
 
-Le `.exe` dans `dist\\` fonctionne tel quel, Windows 10 comme Windows 11. Pour le lancer au démarrage, activez simplement *Démarrage automatique* dans le menu clic droit de l'overlay.
+**Le `.exe` fonctionne tel quel**, Windows 10 comme Windows 11 — aucun Python requis. Pour le lancer au démarrage de Windows, activez simplement *Démarrage automatique* dans le menu clic droit de l'overlay.
 
 ## Compatibilité
 
-Windows 10 Pro et Windows 11 Pro. Le programme ne lit que la mémoire partagée de HWiNFO (API `Global\\HWiNFO_SENS_SM2`), aucune injection ni driver : très léger (~0 % CPU).
+Windows 10 Pro et Windows 11 Pro. Le programme ne lit que la mémoire partagée de HWiNFO (API `Global\HWiNFO_SENS_SM2`), aucune injection ni driver : très léger (~0 % CPU).
 
 ## Licence
 
