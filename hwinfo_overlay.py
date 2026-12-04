@@ -801,10 +801,15 @@ class SensorPicker(tk.Toplevel):
             return "break"  # ne pas développer/réduire sur un clic lecture
 
     def _dblclick(self, e):
-        """Double-clic sur une lecture : renommage direct."""
+        """Double-clic sur une lecture : renommage direct.
+        Tk délivre d'abord <Button-1> (qui bascule la case), puis
+        <Double-1> : on restaure l'état de la case avant de renommer,
+        sinon un simple double-clic désactivait le capteur."""
         item = self.tree.identify("item", e.x, e.y)
-        if item in self.rid_of_item:
+        r = self.rid_of_item.get(item)
+        if r is not None:
             self.last_item = item
+            self._toggle(item, r)      # annule le basculement du 1er clic
             self._rename()
             return "break"
 
