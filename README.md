@@ -40,6 +40,7 @@ python hwinfo_overlay.py            :: lance l'overlay
 - **Régler la transparence** : molette sur le badge (après un clic dessus), ou clic droit → *Transparence…*
 - **Exporter / importer la config** : clic droit → *Exporter la config…* / *Importer une config…* (JSON portable : capteurs, noms, transparence, position — pratique en changeant de machine ou de version de l'exe)
 - **À propos** : clic droit → *À propos…* (version, licence, lien GitHub)
+- **Démarrage automatique** : clic droit → *Démarrage automatique* (clé registre utilisateur, sans droits admin)
 - **Quitter** : Échap ou clic droit → Quitter
 - Si HWiNFO n'est pas lancé, l'overlay affiche `--` et se reconnecte automatiquement
 
@@ -103,6 +104,7 @@ python hwinfo_overlay.py            :: run the overlay
 - **Adjust transparency**: mouse wheel over the badge (click it first), or right-click → *Transparence…*
 - **Export / import settings**: right-click → *Exporter la config…* / *Importer une config…* (portable JSON: sensors, names, transparency, position — handy when switching machines or exe versions)
 - **About**: right-click → *À propos…* (version, license, GitHub link)
+- **Auto-start**: right-click → *Démarrage automatique* (per-user registry key, no admin rights needed)
 - **Quit**: Esc or right-click → Quit
 - If HWiNFO is not running, the overlay shows `--` and reconnects automatically
 
