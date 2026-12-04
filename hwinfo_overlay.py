@@ -38,7 +38,7 @@ import webbrowser
 # Configuration (modifiable librement)
 # ----------------------------------------------------------------------------
 
-__version__ = "1.1.2"
+__version__ = "1.2.0"
 
 UPDATE_MS = 1000          # période de rafraîchissement (ms)
 
