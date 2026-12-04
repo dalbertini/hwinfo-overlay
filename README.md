@@ -41,6 +41,8 @@ python hwinfo_overlay.py            :: lance l'overlay
 - **Quitter** : Échap ou clic droit → Quitter
 - Si HWiNFO n'est pas lancé, l'overlay affiche `--` et se reconnecte automatiquement
 
+![Sélection des capteurs](picker.png)
+
 ## Configuration
 
 La sélection des capteurs et la transparence se règlent **directement dans l'interface** (clic droit) et sont mémorisées dans `hwinfo_overlay.json`. En tête du fichier restent les constantes de style :
@@ -99,6 +101,8 @@ python hwinfo_overlay.py            :: run the overlay
 - **Adjust transparency**: mouse wheel over the badge (click it first), or right-click → *Transparence…*
 - **Quit**: Esc or right-click → Quit
 - If HWiNFO is not running, the overlay shows `--` and reconnects automatically
+
+![Sensor picker](picker.png)
 
 Sensor selection and transparency are configured **in the UI** and remembered in `hwinfo_overlay.json`. Remaining constants (refresh rate, color thresholds, sparkline window, corner, radius, default opacity) sit at the top of the file. Sensor types: TEMP=1, VOLT=2, FAN=3, CURRENT=4, POWER=5, CLOCK=6, USAGE=7.
 
