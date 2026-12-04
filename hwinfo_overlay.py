@@ -34,11 +34,20 @@ from tkinter import filedialog, messagebox
 from collections import deque
 import webbrowser
 
+try:                              # registre Windows (démarrage auto) ;
+    import winreg                 # absent sur Linux / tests hors Windows
+except ImportError:
+    winreg = None
+
 # ----------------------------------------------------------------------------
 # Configuration (modifiable librement)
 # ----------------------------------------------------------------------------
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
+
+# démarrage automatique (registre HKCU, sans droits admin)
+AUTOSTART_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+AUTOSTART_NAME = "HWiNFOOverlay"
 
 UPDATE_MS = 1000          # période de rafraîchissement (ms)
 
@@ -357,6 +366,8 @@ class Overlay:
                               command=self.reset_sensors)
         self.menu.add_command(label="Transparence…",
                               command=self.open_opacity)
+        self.menu.add_command(label="Démarrage automatique",
+                              command=self.toggle_autostart)
         self.menu.add_separator()
         self.menu.add_command(label="Exporter la config…",
                               command=self.export_config)
@@ -366,6 +377,9 @@ class Overlay:
         self.menu.add_command(label="À propos…", command=self.show_about)
         self.menu.add_separator()
         self.menu.add_command(label="Quitter", command=self.quit)
+        if self.autostart_enabled():       # coche si déjà activé
+            self.menu.entryconfigure("Démarrage automatique",
+                                     label="✓ Démarrage automatique")
 
         self.place_window()
         self.refresh()
@@ -514,6 +528,60 @@ class Overlay:
         tk.Button(w, text="Fermer", command=w.destroy,
                   bg="#33363e", fg="#c8cdd6", relief="flat",
                   activebackground="#3d4048").pack(pady=(8, 12))
+
+    # -- démarrage automatique (registre HKCU\...\Run) --------------------------
+
+    def autostart_path(self):
+        """Commande enregistrée : l'exe tel quel (PyInstaller), ou
+        pythonw.exe + script pour ne pas ouvrir de console."""
+        if getattr(sys, "frozen", False):
+            return f'"{sys.executable}"'
+        pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+        if not os.path.exists(pyw):
+            pyw = sys.executable
+        return f'"{pyw}" "{os.path.abspath(sys.argv[0])}"'
+
+    def autostart_enabled(self):
+        if winreg is None or sys.platform != "win32":
+            return False
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                AUTOSTART_KEY) as k:
+                winreg.QueryValueEx(k, AUTOSTART_NAME)
+            return True
+        except OSError:
+            return False
+
+    def toggle_autostart(self):
+        if winreg is None or sys.platform != "win32":
+            messagebox.showwarning(
+                "hwinfo-overlay",
+                "Démarrage automatique indisponible sur ce système.",
+                parent=self.root)
+            return
+        try:
+            on = not self.autostart_enabled()
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER,
+                                  AUTOSTART_KEY) as k:
+                if on:
+                    winreg.SetValueEx(k, AUTOSTART_NAME, 0,
+                                      winreg.REG_SZ, self.autostart_path())
+                else:
+                    winreg.DeleteValue(k, AUTOSTART_NAME)
+            self.menu.entryconfigure(
+                "Démarrage automatique",
+                label=("✓ " if on else "") + "Démarrage automatique")
+            messagebox.showinfo(
+                "hwinfo-overlay",
+                "L'overlay se lancera au démarrage de Windows."
+                if on else
+                "L'overlay ne se lancera plus au démarrage de Windows.",
+                parent=self.root)
+        except OSError as err:
+            messagebox.showerror("hwinfo-overlay",
+                                 f"Impossible de modifier le démarrage "
+                                 f"automatique :\n{err}", parent=self.root)
+            log_err("autostart: " + traceback.format_exc())
 
     # -- export / import de la configuration ------------------------------------
 
