@@ -30,11 +30,15 @@ import traceback
 import tkinter as tk
 from tkinter import ttk
 from tkinter import font as tkfont
+from tkinter import filedialog, messagebox
 from collections import deque
+import webbrowser
 
 # ----------------------------------------------------------------------------
 # Configuration (modifiable librement)
 # ----------------------------------------------------------------------------
+
+__version__ = "1.1.2"
 
 UPDATE_MS = 1000          # période de rafraîchissement (ms)
 
@@ -354,6 +358,13 @@ class Overlay:
         self.menu.add_command(label="Transparence…",
                               command=self.open_opacity)
         self.menu.add_separator()
+        self.menu.add_command(label="Exporter la config…",
+                              command=self.export_config)
+        self.menu.add_command(label="Importer une config…",
+                              command=self.import_config)
+        self.menu.add_separator()
+        self.menu.add_command(label="À propos…", command=self.show_about)
+        self.menu.add_separator()
         self.menu.add_command(label="Quitter", command=self.quit)
 
         self.place_window()
@@ -503,6 +514,89 @@ class Overlay:
         tk.Button(w, text="Fermer", command=w.destroy,
                   bg="#33363e", fg="#c8cdd6", relief="flat",
                   activebackground="#3d4048").pack(pady=(8, 12))
+
+    # -- export / import de la configuration ------------------------------------
+
+    def export_config(self):
+        """Sauve la sélection, les noms, la transparence et la position
+        dans un fichier au choix : portable d'un exe/dossier à l'autre."""
+        path = filedialog.asksaveasfilename(
+            parent=self.root,
+            defaultextension=".json",
+            initialfile="hwinfo_overlay_config.json",
+            filetypes=[("Config hwinfo-overlay", "*.json"), ("Tous", "*.*")])
+        if not path:
+            return
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(self.cfg, f, ensure_ascii=False, indent=2)
+            messagebox.showinfo(
+                "hwinfo-overlay",
+                f"Configuration exportée :\n{path}", parent=self.root)
+        except Exception as err:
+            messagebox.showerror("hwinfo-overlay",
+                                 f"Export impossible :\n{err}",
+                                 parent=self.root)
+
+    def import_config(self):
+        """Charge un fichier de config exporté et l'applique."""
+        path = filedialog.askopenfilename(
+            parent=self.root,
+            filetypes=[("Config hwinfo-overlay", "*.json"), ("Tous", "*.*")])
+        if not path:
+            return
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            if not isinstance(data, dict) \
+                    or not isinstance(data.get("sensors"), list):
+                raise ValueError("fichier de configuration invalide")
+            self.cfg.update(data)
+            self.opacity = min(1.0, max(0.25,
+                              float(self.cfg.get("opacity", self.opacity))))
+            save_cfg(self.cfg)
+            self.build_rows(self.cfg["sensors"])
+            self.root.attributes("-alpha", self.opacity)
+            pos = self.cfg.get("pos")
+            if isinstance(pos, list) and len(pos) == 2:
+                self.root.geometry(f"+{int(pos[0])}+{int(pos[1])}")
+            self.root.update_idletasks()
+            messagebox.showinfo(
+                "hwinfo-overlay",
+                f"Configuration importée : {len(self.cfg['sensors'])} "
+                "capteur(s).", parent=self.root)
+        except Exception as err:
+            messagebox.showerror("hwinfo-overlay",
+                                 f"Import impossible :\n{err}",
+                                 parent=self.root)
+
+    # -- à propos ----------------------------------------------------------------
+
+    def show_about(self):
+        w = tk.Toplevel(self.root)
+        w.title("À propos")
+        w.configure(bg="#242830")
+        w.resizable(False, False)
+        w.attributes("-topmost", True)
+        tk.Label(w, text="hwinfo-overlay", font=("Segoe UI", 14, "bold"),
+                 bg="#242830", fg="#e8eaf0").pack(pady=(16, 2))
+        tk.Label(w, text=f"v{__version__}", font=("Segoe UI", 10),
+                 bg="#242830", fg="#8a8f98").pack()
+        tk.Label(w, text="© 2026 David Albertini — licence MIT",
+                 font=("Segoe UI", 9), bg="#242830",
+                 fg="#c8cdd6").pack(pady=(10, 0))
+        tk.Label(w, text="Powered by Vibe (Mistral AI)",
+                 font=("Segoe UI", 9), bg="#242830",
+                 fg="#8a8f98").pack()
+        link = tk.Label(w, text="github.com/dalbertini/hwinfo-overlay",
+                        font=("Segoe UI", 9, "underline"), bg="#242830",
+                        fg="#8fb6d9", cursor="hand2")
+        link.pack(pady=(10, 0))
+        link.bind("<Button-1>", lambda e:
+                  webbrowser.open("https://github.com/dalbertini/hwinfo-overlay"))
+        tk.Button(w, text="Fermer", command=w.destroy, bg="#33363e",
+                  fg="#c8cdd6", relief="flat",
+                  activebackground="#3d4048").pack(pady=(14, 14))
 
     def quit(self):
         try:
@@ -918,7 +1012,8 @@ def log_err(msg):
 
 def log_banner():
     import time
-    log_err(f"=== hwinfo_overlay v1.1.1 démarrage — {time.strftime('%Y-%m-%d %H:%M:%S')} "
+    log_err(f"=== hwinfo_overlay v{__version__} démarrage — "
+            f"{time.strftime('%Y-%m-%d %H:%M:%S')} "
             f"— LAYERED={LAYERED} — Python {sys.version.split()[0]} ===")
 
 
