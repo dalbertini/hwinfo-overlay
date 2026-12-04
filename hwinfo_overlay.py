@@ -903,7 +903,7 @@ def log_err(msg):
 
 def log_banner():
     import time
-    log_err(f"=== hwinfo_overlay v2.1 démarrage — {time.strftime('%Y-%m-%d %H:%M:%S')} "
+    log_err(f"=== hwinfo_overlay v1.1.0 démarrage — {time.strftime('%Y-%m-%d %H:%M:%S')} "
             f"— LAYERED={LAYERED} — Python {sys.version.split()[0]} ===")
 
 
