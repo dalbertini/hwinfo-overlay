@@ -4,6 +4,8 @@
 
 ![Aperçu de l'overlay](overlay.png)
 
+📥 **Téléchargement** : l'exécutable prêt à l'emploi (aucun Python requis) est disponible sur la page des [Releases](https://github.com/dalbertini/hwinfo-overlay/releases/latest) — voir `hwinfo_overlay.exe` dans les assets.
+
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6) ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776AB) ![Zero dependency](https://img.shields.io/badge/dependencies-zero-success) ![License MIT](https://img.shields.io/badge/licence-MIT-green)
 
 [English below](#english)
@@ -68,7 +70,7 @@ pip install pyinstaller
 pyinstaller --onefile --noconsole hwinfo_overlay.py
 ```
 
-Le `.exe` dans `dist\\` fonctionne tel quel, Windows 10 comme Windows 11. Pour le lancer au démarrage : `Win+R` → `shell:startup` → coller un raccourci.
+Le `.exe` dans `dist\\` fonctionne tel quel, Windows 10 comme Windows 11. Pour le lancer au démarrage, activez simplement *Démarrage automatique* dans le menu clic droit de l'overlay.
 
 ## Compatibilité
 
@@ -90,6 +92,8 @@ HWiNFO est un produit de Martin Malíč (REALiX) ; ce projet est indépendant et
 1. Install and run [HWiNFO](https://www.hwinfo.com/) (Free or Pro)
 2. In HWiNFO: *Sensors* tab → *Settings* → enable **"Shared Memory Support"**, restart monitoring
 3. Python 3.8+ for Windows
+
+📥 **Download**: the ready-to-run executable (no Python required) is available on the [Releases](https://github.com/dalbertini/hwinfo-overlay/releases/latest) page — see `hwinfo_overlay.exe` in the assets.
 
 ### Usage
 
@@ -119,7 +123,7 @@ pip install pyinstaller
 pyinstaller --onefile --noconsole hwinfo_overlay.py
 ```
 
-The resulting `.exe` runs as-is on Windows 10 and 11. Drop a shortcut into `shell:startup` to launch at logon.
+The resulting `.exe` runs as-is on Windows 10 and 11. To launch it at logon, simply enable *Démarrage automatique* in the overlay's right-click menu.
 
 ### License
 
