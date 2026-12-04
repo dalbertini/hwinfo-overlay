@@ -369,8 +369,18 @@ class Overlay:
         self._ypos = {}
         f_big = tkfont.Font(font=FONT)
         f_small = tkfont.Font(font=FONT_SMALL)
-        name_n = max(6, min(20, max((len(s["name"]) for s in specs),
-                                    default=6)))
+        # déduplication : rows est indexé par nom, deux capteurs homonymes
+        # s'écraseraient (le premier n'affichait plus rien)
+        keys, seen = [], {}
+        for s in specs:
+            base = s["name"]
+            key, i = base, 2
+            while key in seen:
+                key = f"{base} ({i})"
+                i += 1
+            seen[key] = True
+            keys.append(key)
+        name_n = max(6, min(20, max((len(k) for k in keys), default=6)))
         name_w = name_n * f_small.measure("M")
         val_w = 0
         for s in specs:
@@ -391,17 +401,17 @@ class Overlay:
         self.panel.create_rectangle(r, 0, W - r, H, fill=BG, outline="")
         self.panel.create_rectangle(0, r, W, H - r, fill=BG, outline="")
         y = PADY
-        for spec in specs:
+        for spec, key in zip(specs, keys):
             mid = y + LINE_H / 2
-            self.panel.create_text(PADX, mid, text=spec["name"],
+            self.panel.create_text(PADX, mid, text=key,
                                    font=FONT_SMALL, fill=FG_DIM, anchor="w")
             val = self.panel.create_text(W - PADX, mid, text="--",
                                          font=FONT, fill=FG_DIM, anchor="e")
             ln = self.panel.create_line(0, 0, 0, 0, fill=FG_DIM, width=2,
                                         capstyle="round")
-            self.rows[spec["name"]] = (val, ln,
-                                       deque(maxlen=GRAPH_SECONDS), spec)
-            self._ypos[spec["name"]] = (y, mid)
+            self.rows[key] = (val, ln,
+                              deque(maxlen=GRAPH_SECONDS), spec)
+            self._ypos[key] = (y, mid)
             y += LINE_H
         self._lay = {"W": W, "spark_x": spark_x, "line_h": LINE_H,
                      "padx": PADX}
@@ -1325,8 +1335,18 @@ class OverlayLayered:
                     "valW": int(val_w) + 6}
         w = self.lay["valX"] + self.lay["valW"] + self.PAD
         h = self.PAD * 2 + len(specs) * self.LINE_H
-        self.rows = {s["name"]: (s, deque(maxlen=GRAPH_SECONDS), "--",
-                                  FG_DIM) for s in specs}
+        # déduplication des noms (rows indexé par nom) : homonymes suffixés
+        keys, seen = [], {}
+        for s in specs:
+            base = s["name"]
+            key, i = base, 2
+            while key in seen:
+                key = f"{base} ({i})"
+                i += 1
+            seen[key] = True
+            keys.append(key)
+        self.rows = {key: (spec, deque(maxlen=GRAPH_SECONDS), "--",
+                           FG_DIM) for key, spec in zip(keys, specs)}
         self._alloc(w, h)
         r = RECT()
         self.user32.GetWindowRect(self.hwnd, ctypes.byref(r))
