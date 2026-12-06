@@ -6,6 +6,8 @@
 
 📥 **Téléchargement** : l'exécutable prêt à l'emploi (aucun Python requis) est disponible sur la page des [Releases](https://github.com/dalbertini/hwinfo-overlay/releases/latest) — voir `hwinfo_overlay.exe` dans les assets.
 
+> ⚠️ **Antivirus** : l'exécutable n'est pas signé. SmartScreen peut afficher « Windows a protégé votre ordinateur » (*Informations complémentaires* → *Exécuter quand même*), et certains antivirus peuvent le signaler (faux positif connu des exécutables PyInstaller non signés). Vérifiez l'empreinte SHA256 affichée dans les assets de la release, puis ajoutez le fichier aux exclusions si nécessaire.
+
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6) ![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776AB) ![Zero dependency](https://img.shields.io/badge/dependencies-zero-success) ![License MIT](https://img.shields.io/badge/licence-MIT-green)
 
 [English below](#english)
@@ -94,6 +96,8 @@ HWiNFO est un produit de Martin Malíč (REALiX) ; ce projet est indépendant et
 3. Python 3.8+ for Windows
 
 📥 **Download**: the ready-to-run executable (no Python required) is available on the [Releases](https://github.com/dalbertini/hwinfo-overlay/releases/latest) page — see `hwinfo_overlay.exe` in the assets.
+
+> ⚠️ **Antivirus**: the executable is unsigned. SmartScreen may show "Windows protected your PC" (*More info* → *Run anyway*), and some antivirus tools may flag it (a known false positive for unsigned PyInstaller executables). Check the SHA256 fingerprint listed in the release assets, then add the file to your antivirus exclusions if needed.
 
 ### Usage
 
