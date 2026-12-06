@@ -43,7 +43,7 @@ except ImportError:
 # Configuration (modifiable librement)
 # ----------------------------------------------------------------------------
 
-__version__ = "1.3.0"
+__version__ = "1.3.1"
 
 # démarrage automatique (registre HKCU, sans droits admin)
 AUTOSTART_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -81,8 +81,16 @@ GRAPH_WIDTH = 40            # largeur en pixels
 GRAPH_HEIGHT = 12           # hauteur en pixels
 GRAPH_RANGE = 10.0          # amplitude verticale pour les températures (±5°C autour de la moyenne)
 
-CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                           "hwinfo_overlay.json")
+def app_dir():
+    """Dossier stable du programme : celui de l'exe (PyInstaller onefile
+    extrait __file__ dans un %TEMP%\\_MEIxxxx éphémère, différent à chaque
+    lancement — la config était donc perdue au démarrage automatique)."""
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+CONFIG_PATH = os.path.join(app_dir(), "hwinfo_overlay.json")
 
 # ----------------------------------------------------------------------------
 # Accès à la mémoire partagée HWiNFO (aucune dépendance)
@@ -1057,8 +1065,7 @@ LAYERED = False         # badge natif ULW : non composé sur le PC de David
                         # (hook DWM probable : overlay NVIDIA/RTSS/Game Bar) ;
                         # False = badge tkinter + plateau arrondi (colorkey)
 CORNER_RADIUS = 6       # rayon des coins arrondis (px)
-LOG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                        "hwinfo_overlay.log")
+LOG_PATH = os.path.join(app_dir(), "hwinfo_overlay.log")
 
 
 _LOGGED = set()
