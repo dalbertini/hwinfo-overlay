@@ -43,7 +43,7 @@ except ImportError:
 # Configuration (modifiable librement)
 # ----------------------------------------------------------------------------
 
-__version__ = "1.3.1"
+__version__ = "1.3.2"
 
 # démarrage automatique (registre HKCU, sans droits admin)
 AUTOSTART_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -388,6 +388,11 @@ class Overlay:
         if self.autostart_enabled():       # coche si déjà activé
             self.menu.entryconfigure("Démarrage automatique",
                                      label="✓ Démarrage automatique")
+        # remonte périodique : d'autres fenêtres topmost (Gestionnaire des
+        # tâches, overlays de jeux, popups système) passent au-dessus du
+        # badge au fil du temps ; on ré-affirme la position sans voler le
+        # focus toutes les 15 s
+        self.root.after(15000, self._reassert_topmost)
 
         self.place_window()
         self.refresh()
@@ -536,6 +541,22 @@ class Overlay:
         tk.Button(w, text="Fermer", command=w.destroy,
                   bg="#33363e", fg="#c8cdd6", relief="flat",
                   activebackground="#3d4048").pack(pady=(8, 12))
+
+    def _reassert_topmost(self):
+        """Remonte le badge au sommet de la bande topmost. Windows ne
+        garantit pas l'ordre dans le temps ; SWP_NOACTIVATE évite de
+        voler le focus."""
+        try:
+            if sys.platform == "win32":
+                hwnd = ctypes.windll.user32.GetParent(self.root.winfo_id())
+                # HWND_TOPMOST, SWP_NOSIZE|SWP_NOMOVE|SWP_NOACTIVATE|SWP_SHOWWINDOW
+                ctypes.windll.user32.SetWindowPos(
+                    hwnd, -1, 0, 0, 0, 0, 0x1 | 0x2 | 0x10 | 0x40)
+            else:
+                self.root.attributes("-topmost", True)
+        except Exception:
+            log_err("topmost: " + traceback.format_exc())
+        self.root.after(15000, self._reassert_topmost)
 
     # -- démarrage automatique (registre HKCU\...\Run) --------------------------
 
