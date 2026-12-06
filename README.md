@@ -74,6 +74,12 @@ pyinstaller --onefile --noconsole hwinfo_overlay.py
 
 **Le `.exe` fonctionne tel quel**, Windows 10 comme Windows 11 — aucun Python requis. Pour le lancer au démarrage de Windows, activez simplement *Démarrage automatique* dans le menu clic droit de l'overlay.
 
+## Crédits
+
+Développé par **David Albertini** avec l'aide de [Vibe](https://vibe.ai), l'agent IA de [Mistral AI](https://mistral.ai) — le programme a été conçu, écrit et débogué en collaboration homme-machine.
+
+Capteurs fournis par [HWiNFO](https://www.hwinfo.com) (logiciel tiers, non affilié).
+
 ## Compatibilité
 
 Windows 10 Pro et Windows 11 Pro. Le programme ne lit que la mémoire partagée de HWiNFO (API `Global\HWiNFO_SENS_SM2`), aucune injection ni driver : très léger (~0 % CPU).
@@ -128,6 +134,12 @@ pyinstaller --onefile --noconsole hwinfo_overlay.py
 ```
 
 The resulting `.exe` runs as-is on Windows 10 and 11. To launch it at logon, simply enable *Démarrage automatique* in the overlay's right-click menu.
+
+### Credits
+
+Developed by **David Albertini** with the help of [Vibe](https://vibe.ai), the AI agent by [Mistral AI](https://mistral.ai) — the program was designed, written and debugged as a human-machine collaboration.
+
+Sensors provided by [HWiNFO](https://www.hwinfo.com) (third-party software, unaffiliated).
 
 ### License
 
