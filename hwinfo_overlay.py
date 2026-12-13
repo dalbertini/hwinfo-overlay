@@ -43,7 +43,7 @@ except ImportError:
 # Configuration (modifiable librement)
 # ----------------------------------------------------------------------------
 
-__version__ = "1.3.2"
+__version__ = "1.3.4"
 
 # démarrage automatique (registre HKCU, sans droits admin)
 AUTOSTART_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -352,6 +352,21 @@ class Overlay:
         except Exception:
             pass
 
+        try:  # Win11 : pas d'arrondi ni de bordure DWM ajoutés — on gère
+              # déjà nos coins ; la bordure auto laissait un pixel parasite
+              # au coin sur certains PC (DWMWA_WINDOW_CORNER_PREFERENCE=33
+              # -> DONOTROUND, DWMWA_BORDER_COLOR=34 -> NONE)
+            hwnd = ctypes.windll.user32.GetParent(root.winfo_id())
+            dwm = ctypes.windll.dwmapi
+            pref = ctypes.c_int(1)          # DWMWCP_DONOTROUND
+            dwm.DwmSetWindowAttribute(hwnd, 33,
+                                      ctypes.byref(pref), ctypes.sizeof(pref))
+            none = ctypes.c_uint(0xFFFFFFFE)  # DWMWA_COLOR_NONE
+            dwm.DwmSetWindowAttribute(hwnd, 34,
+                                      ctypes.byref(none), ctypes.sizeof(none))
+        except Exception:
+            pass
+
         # plateau arrondi dessiné DANS la fenêtre (colorkey pour les coins) :
         # SetWindowRgn est incompatible avec une fenêtre superposée (rendu
         # noir), donc la zone hors plateau porte la couleur transparente.
@@ -446,7 +461,7 @@ class Overlay:
             val = self.panel.create_text(W - PADX, mid, text="--",
                                          font=FONT, fill=FG_DIM, anchor="e")
             ln = self.panel.create_line(0, 0, 0, 0, fill=FG_DIM, width=2,
-                                        capstyle="round")
+                                        capstyle="round", state="hidden")
             self.rows[key] = (val, ln,
                               deque(maxlen=GRAPH_SECONDS), spec)
             self._ypos[key] = (y, mid)
@@ -767,6 +782,9 @@ class Overlay:
                 r = resolve(sensors, readings, spec)
                 if r is None:
                     self.panel.itemconfig(lbl, text="n/a", fill=FG_DIM)
+                    # capteur absent : masquer la sparkline, sinon elle
+                    # restait en (0,0) — un point de 2 px au coin haut-gauche
+                    self.panel.itemconfig(ln, state="hidden")
                     continue
                 val, unit, _ = r
                 hist.append(val)
@@ -786,6 +804,7 @@ class Overlay:
         except HwInfoError as err:
             for lbl, ln, hist, spec in self.rows.values():
                 self.panel.itemconfig(lbl, text="--", fill="#e87a6a")
+                self.panel.itemconfig(ln, state="hidden")
             # réessaie de rouvrir au prochain tick (HWiNFO pas lancé ?)
             try:
                 if self.shmem:
